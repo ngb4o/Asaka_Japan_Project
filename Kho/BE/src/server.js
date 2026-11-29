@@ -14,6 +14,7 @@ import { electricProposalModel } from '~/models/electricProposalModel'
 import { officeProposalModel } from '~/models/officeProposalModel'
 import { weldProposalModel } from '~/models/weldProposalModel'
 import { advanceProposalModel } from '~/models/advanceProposalModel'
+import { advanceLedgerModel } from '~/models/advanceLedgerModel'
 import { paymentRequestModel } from '~/models/paymentRequestModel'
 import { viettelProposalModel } from '~/models/viettelProposalModel'
 import { utilityProposalModel } from '~/models/utilityProposalModel'
@@ -98,6 +99,7 @@ CONNECT_DB()
     officeProposalModel.ensureIndexes(),
     weldProposalModel.ensureIndexes(),
     advanceProposalModel.ensureIndexes(),
+    advanceLedgerModel.ensureIndexes(),
     paymentRequestModel.ensureIndexes(),
     viettelProposalModel.ensureIndexes(),
     utilityProposalModel.ensureIndexes(),

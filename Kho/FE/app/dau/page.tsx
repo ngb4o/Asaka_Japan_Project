@@ -4,7 +4,7 @@ import { Droplet, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ListSkeleton } from "@/components/PageSkeleton";
 import { getOil, listOils, recordOilChange, setOilKm } from "@/lib/api";
-import type { DistanceOil, EngineOil, OilEvent, OilKind, OilStatus, OilVehicle } from "@/lib/types";
+import type { EngineOil, OilEvent, OilKind, OilStatus, OilVehicle } from "@/lib/types";
 import { foldText } from "@/lib/text";
 import { DateInput } from "@/components/ui/date-input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -113,7 +113,7 @@ export default function OilPage() {
     const rows = keyword
       ? items.filter((item) => foldText(`${item.name} ${item.plate} ${item.mooc}`).replace(/[^a-z0-9]/g, "").includes(keyword))
       : items;
-    return [...rows].sort((a, b) => STATUS_RANK[a.may.status] - STATUS_RANK[b.may.status] || a.name.localeCompare(b.name, "vi"));
+    return [...rows].sort((a, b) => worstRank(a) - worstRank(b) || a.name.localeCompare(b.name, "vi"));
   }, [items, query]);
 
   async function openVehicle(item: OilVehicle) {
@@ -134,7 +134,7 @@ export default function OilPage() {
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] px-4 py-3">
           <div className="min-w-0">
             <h1 className="text-base font-semibold tracking-tight">Thay dầu</h1>
-            <p className="text-xs text-[var(--color-text-inverse)]">Dầu máy theo mốc 11.000 km. Dầu cầu và dầu số theo km đã chạy.</p>
+            <p className="text-xs text-[var(--color-text-inverse)]">Dầu máy 11.000 km. Dầu cầu và dầu số thay 200.000 km.</p>
           </div>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 sm:p-4">
@@ -156,7 +156,9 @@ export default function OilPage() {
             </div>
           ) : (
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
-              {visible.map((item) => (
+              {visible.map((item) => {
+                const worst = worstOil(item);
+                return (
                 <button
                   key={item.driverId}
                   type="button"
@@ -170,7 +172,9 @@ export default function OilPage() {
                         Đầu {item.plate || "—"} · Mooc {item.mooc || "—"}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(item.may.status)}`}>{item.may.label}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(worst.oil.status)}`}>
+                      {worst.name} · {worst.oil.label}
+                    </span>
                   </span>
                   <span className="grid grid-cols-3 gap-2 text-xs text-[var(--color-text-inverse)]">
                     <span>Máy {formatKm(item.may.traveled)}</span>
@@ -178,7 +182,8 @@ export default function OilPage() {
                     <span>Số {formatKm(item.so.traveled)}</span>
                   </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -288,9 +293,21 @@ function VehicleDialog({
             </div>
             <button type="button" className={`${primaryButton} w-full`} disabled={saving} onClick={() => void saveKm()}>Lưu km</button>
           </section>
-          <EngineCard oil={vehicle.may} />
-          <DistanceCard title="Dầu cầu" oil={vehicle.cau} />
-          <DistanceCard title="Dầu số" oil={vehicle.so} />
+          <OilCard
+            title="Dầu máy"
+            oil={vehicle.may}
+            hint="Chưa đến km đến 11.000. Chuẩn bị đến 11.500. Thay đến 13.000. Sau đó là thay gấp."
+          />
+          <OilCard
+            title="Dầu cầu"
+            oil={vehicle.cau}
+            hint="Chưa đến km đến 200.000. Chuẩn bị đến 205.000. Thay đến 210.000. Sau đó là thay gấp."
+          />
+          <OilCard
+            title="Dầu số"
+            oil={vehicle.so}
+            hint="Chưa đến km đến 200.000. Chuẩn bị đến 205.000. Thay đến 210.000. Sau đó là thay gấp."
+          />
           <section className="space-y-2 rounded-xl border border-[var(--color-border-subtle)] p-3">
             <p className="text-sm font-semibold">Ghi đã thay</p>
             <div className="grid grid-cols-3 gap-2">
@@ -330,28 +347,31 @@ function VehicleDialog({
   );
 }
 
-function EngineCard({ oil }: { oil: EngineOil }) {
+function OilCard({ title, oil, hint }: { title: string; oil: EngineOil; hint: string }) {
   return (
     <section className="space-y-1 rounded-xl border border-[var(--color-border-subtle)] p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold">Dầu máy</p>
+        <p className="text-sm font-semibold">{title}</p>
         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(oil.status)}`}>{oil.label}</span>
       </div>
       <p className="text-sm">Đã đi {formatKm(oil.traveled)} km · Mốc gần nhất {formatKm(oil.lastKm)} km · {formatDate(oil.lastDate)}</p>
       <p className="text-xs text-[var(--color-text-inverse)]">
         Km dự kiến {formatKm(oil.dueKm)} · Ngày dự kiến {oil.dueDate ? formatDate(oil.dueDate) : oil.status === "missing-km" ? "Chưa nhập km hiện tại" : "—"}
       </p>
-      <p className="text-xs text-[var(--color-text-inverse)]">Chưa đến km đến 11.000. Chuẩn bị đến 11.500. Thay đến 13.000. Sau đó là thay gấp.</p>
+      <p className="text-xs text-[var(--color-text-inverse)]">{hint}</p>
     </section>
   );
 }
 
-function DistanceCard({ title, oil }: { title: string; oil: DistanceOil }) {
-  return (
-    <section className="space-y-1 rounded-xl border border-[var(--color-border-subtle)] p-3">
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="text-sm">Đã đi {formatKm(oil.traveled)} km · Mốc gần nhất {formatKm(oil.lastKm)} km · {formatDate(oil.lastDate)}</p>
-      <p className="text-xs text-[var(--color-text-inverse)]">Km đã đi bằng km hiện tại trừ km thay gần nhất.</p>
-    </section>
-  );
+function worstOil(item: OilVehicle) {
+  const slots = [
+    { name: "Máy", oil: item.may },
+    { name: "Cầu", oil: item.cau },
+    { name: "Số", oil: item.so },
+  ];
+  return slots.sort((left, right) => STATUS_RANK[left.oil.status] - STATUS_RANK[right.oil.status])[0];
+}
+
+function worstRank(item: OilVehicle) {
+  return Math.min(STATUS_RANK[item.may.status], STATUS_RANK[item.cau.status], STATUS_RANK[item.so.status]);
 }

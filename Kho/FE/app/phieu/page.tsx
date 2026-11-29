@@ -7,6 +7,11 @@ import { foldText } from "@/lib/text";
 
 const FORMS = [
   {
+    href: "/phieu/so-ung-tien",
+    title: "Sổ ứng tiền",
+    detail: "Ghi ứng, chi / hoàn ứng. Hiện còn dư hoặc âm. Không lấy từ phiếu Excel.",
+  },
+  {
     href: "/phieu/xuat-vat-tu",
     title: "Phiếu đề nghị xuất vật tư sửa chữa",
     detail: "Chọn lái xe, nhập số km, chọn vật tư, rồi tải file Word mẫu đã điền.",

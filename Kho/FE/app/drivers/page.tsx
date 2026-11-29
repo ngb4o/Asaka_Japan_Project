@@ -268,6 +268,9 @@ function DriverDialog({
           <Field label="Số điện thoại" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} />
           <Field label="Biển số đầu" value={form.plate} onChange={(plate) => setForm({ ...form, plate })} />
           <Field label="Biển số mooc" value={form.mooc} onChange={(mooc) => setForm({ ...form, mooc })} />
+          {driver ? (
+            <p className="text-xs text-[var(--color-text-inverse)]">Đổi biển thì lốp đang gắn trên đầu / mooc đi theo biển mới. Dầu vẫn theo lái xe.</p>
+          ) : null}
           <label className="block text-sm font-medium">
             Ghi chú
             <textarea value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} className={`${fieldClass} mt-1 h-20 py-2`} />

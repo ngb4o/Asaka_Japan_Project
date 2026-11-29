@@ -17,6 +17,7 @@ import {
   listViettelProposals,
   listWeldProposals,
   listAdvanceProposals,
+  listAdvanceLedger,
   listPaymentRequests,
 } from "@/lib/api";
 
@@ -42,6 +43,7 @@ export const OFFLINE_ROUTES = [
   "/phieu/thue-xe",
   "/phieu/ong-dia",
   "/phieu/han-xe",
+  "/phieu/so-ung-tien",
   "/phieu/tam-ung",
   "/phieu/thanh-toan",
   "/phieu/gui-hang-viettel",
@@ -127,6 +129,7 @@ export async function prefetchOfflineData() {
       listOngDiaProposals(),
       listWeldProposals(),
       listAdvanceProposals(),
+      listAdvanceLedger({ limit: 50 }),
       listPaymentRequests(),
       listViettelProposals(),
       listUtilityProposals(),

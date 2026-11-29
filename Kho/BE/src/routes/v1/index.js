@@ -10,6 +10,7 @@ import { electricProposalRoute } from '~/routes/v1/electricProposalRoute'
 import { officeProposalRoute } from '~/routes/v1/officeProposalRoute'
 import { weldProposalRoute } from '~/routes/v1/weldProposalRoute'
 import { advanceProposalRoute } from '~/routes/v1/advanceProposalRoute'
+import { advanceLedgerRoute } from '~/routes/v1/advanceLedgerRoute'
 import { paymentRequestRoute } from '~/routes/v1/paymentRequestRoute'
 import { viettelProposalRoute } from '~/routes/v1/viettelProposalRoute'
 import { utilityProposalRoute } from '~/routes/v1/utilityProposalRoute'
@@ -43,6 +44,7 @@ Router.use('/battery-proposals', verifyToken, batteryProposalRoute)
 Router.use('/office-proposals', verifyToken, officeProposalRoute)
 Router.use('/weld-proposals', verifyToken, weldProposalRoute)
 Router.use('/advance-proposals', verifyToken, advanceProposalRoute)
+Router.use('/advance-ledger', verifyToken, advanceLedgerRoute)
 Router.use('/payment-requests', verifyToken, paymentRequestRoute)
 Router.use('/viettel-proposals', verifyToken, viettelProposalRoute)
 Router.use('/utility-proposals', verifyToken, utilityProposalRoute)

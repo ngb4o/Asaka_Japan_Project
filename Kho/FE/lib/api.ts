@@ -17,6 +17,9 @@ import type {
   OfficeProposal,
   WeldProposal,
   AdvanceProposal,
+  AdvanceLedgerEntry,
+  AdvanceLedgerInput,
+  AdvanceLedgerList,
   PaymentRequest,
   ViettelProposal,
   UtilityProposal,
@@ -500,6 +503,39 @@ export type AdvanceProposalInput = {
   amountWords: string;
   bankAccount: string;
 };
+
+export async function listAdvanceLedger(params: { q?: string; type?: string; page?: number; limit?: number } = {}) {
+  const search = new URLSearchParams();
+  search.set("limit", String(params.limit ?? 50));
+  search.set("page", String(params.page ?? 1));
+  if (params.q) search.set("q", params.q);
+  if (params.type) search.set("type", params.type);
+  const response = await authorizedFetch(`${API_URL}/api/v1/advance-ledger?${search.toString()}`);
+  return readData<AdvanceLedgerList>(response);
+}
+
+export async function createAdvanceLedger(input: AdvanceLedgerInput) {
+  const response = await authorizedFetch(`${API_URL}/api/v1/advance-ledger`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return readData<{ entry: AdvanceLedgerEntry; received: number; spent: number; balance: number }>(response);
+}
+
+export async function updateAdvanceLedger(id: string, input: AdvanceLedgerInput) {
+  const response = await authorizedFetch(`${API_URL}/api/v1/advance-ledger/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return readData<{ entry: AdvanceLedgerEntry; received: number; spent: number; balance: number }>(response);
+}
+
+export async function deleteAdvanceLedger(id: string) {
+  const response = await authorizedFetch(`${API_URL}/api/v1/advance-ledger/${id}`, { method: "DELETE" });
+  return readData<{ id: string; received: number; spent: number; balance: number }>(response);
+}
 
 export async function listAdvanceProposals() {
   const response = await authorizedFetch(`${API_URL}/api/v1/advance-proposals`);

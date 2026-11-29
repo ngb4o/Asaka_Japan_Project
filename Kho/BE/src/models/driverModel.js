@@ -47,11 +47,13 @@ const unwrapFindOneAndUpdate = (result) => {
   return result
 }
 
-const update = async (id, updateData) => {
+const update = async (id, updateData, session = null) => {
+  const options = { returnDocument: 'after' }
+  if (session) options.session = session
   const result = await GET_DB().collection(DRIVER_COLLECTION_NAME).findOneAndUpdate(
     { _id: new ObjectId(id), _destroy: false },
     { $set: { ...updateData, updatedAt: new Date() } },
-    { returnDocument: 'after' }
+    options
   )
   return unwrapFindOneAndUpdate(result)
 }

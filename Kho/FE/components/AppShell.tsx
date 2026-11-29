@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleDot, Droplet, FileText, LogOut, Package, Truck, Warehouse } from "lucide-react";
+import { ChevronDown, CircleDot, Droplet, FileText, LogOut, Package, Truck, Wallet, Warehouse } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -33,7 +33,10 @@ const NAV_GROUPS = [
     id: "phieu",
     label: "Phiếu",
     icon: FileText,
-    items: [{ href: "/phieu", label: "Phiếu", icon: FileText }],
+    items: [
+      { href: "/phieu", label: "Phiếu", icon: FileText },
+      { href: "/phieu/so-ung-tien", label: "Sổ ứng tiền", icon: Wallet },
+    ],
   },
 ];
 

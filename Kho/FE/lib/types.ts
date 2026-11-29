@@ -166,6 +166,37 @@ export type WeldProposalLine = {
   note: string;
 };
 
+export type AdvanceLedgerType = "ung" | "chi";
+
+export type AdvanceLedgerEntry = {
+  id: string;
+  type: AdvanceLedgerType;
+  amount: number;
+  date: string;
+  content: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+};
+
+export type AdvanceLedgerList = {
+  items: AdvanceLedgerEntry[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  received: number;
+  spent: number;
+  balance: number;
+};
+
+export type AdvanceLedgerInput = {
+  type: AdvanceLedgerType;
+  amount: number;
+  date: string;
+  content: string;
+};
+
 export type AdvanceProposal = {
   id: string;
   reportDate: string;
@@ -408,11 +439,7 @@ export type EngineOil = {
   dueDate: string | null;
 };
 
-export type DistanceOil = {
-  lastKm: number | null;
-  lastDate: string | null;
-  traveled: number | null;
-};
+export type DistanceOil = EngineOil;
 
 export type OilVehicle = {
   driverId: string;
@@ -422,8 +449,8 @@ export type OilVehicle = {
   currentKm: number | null;
   currentKmDate: string | null;
   may: EngineOil;
-  cau: DistanceOil;
-  so: DistanceOil;
+  cau: EngineOil;
+  so: EngineOil;
 };
 
 export type OilRule = {
@@ -432,6 +459,9 @@ export type OilRule = {
   changeKm: number;
   dateKm: number;
   kmPerDay: number;
+  gearDueKm?: number;
+  gearPrepareKm?: number;
+  gearChangeKm?: number;
 };
 
 export type OilList = {

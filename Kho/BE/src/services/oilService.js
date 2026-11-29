@@ -10,6 +10,11 @@ export const ENGINE_CHANGE_KM = 13000
 export const ENGINE_DATE_KM = 12000
 export const ENGINE_KM_PER_DAY = 280
 
+export const GEAR_DUE_KM = 200000
+export const GEAR_PREPARE_KM = 205000
+export const GEAR_CHANGE_KM = 210000
+export const GEAR_DATE_KM = 200000
+
 const KINDS = ['may', 'cau', 'so']
 
 const todayVietnam = () => {
@@ -39,7 +44,7 @@ const addDays = (iso, days) => {
 
 const finite = (value) => (Number.isFinite(value) ? value : null)
 
-const engineReading = (currentKm, slot) => {
+const intervalReading = (currentKm, slot, rule) => {
   const lastKm = finite(slot?.km)
   const lastDate = slot?.date || null
   const hasCurrent = currentKm != null
@@ -52,13 +57,13 @@ const engineReading = (currentKm, slot) => {
   } else if (traveled == null) {
     status = 'missing-base'
     label = 'Chưa có mốc'
-  } else if (traveled <= ENGINE_DUE_KM) {
+  } else if (traveled <= rule.dueKm) {
     status = 'wait'
     label = 'Chưa đến km'
-  } else if (traveled <= ENGINE_PREPARE_KM) {
+  } else if (traveled <= rule.prepareKm) {
     status = 'prepare'
     label = 'Chuẩn bị'
-  } else if (traveled <= ENGINE_CHANGE_KM) {
+  } else if (traveled <= rule.changeKm) {
     status = 'change'
     label = 'Thay'
   } else {
@@ -71,19 +76,23 @@ const engineReading = (currentKm, slot) => {
     traveled,
     status,
     label,
-    dueKm: lastKm == null ? null : lastKm + ENGINE_DUE_KM,
-    dueDate: hasCurrent && lastDate ? addDays(lastDate, ENGINE_DATE_KM / ENGINE_KM_PER_DAY) : null
+    dueKm: lastKm == null ? null : lastKm + rule.dueKm,
+    dueDate: hasCurrent && lastDate ? addDays(lastDate, rule.dateKm / ENGINE_KM_PER_DAY) : null
   }
 }
 
-const distanceReading = (currentKm, slot) => {
-  const lastKm = finite(slot?.km)
-  const lastDate = slot?.date || null
-  return {
-    lastKm,
-    lastDate,
-    traveled: currentKm != null && lastKm != null ? currentKm - lastKm : null
-  }
+const ENGINE_RULE = {
+  dueKm: ENGINE_DUE_KM,
+  prepareKm: ENGINE_PREPARE_KM,
+  changeKm: ENGINE_CHANGE_KM,
+  dateKm: ENGINE_DATE_KM
+}
+
+const GEAR_RULE = {
+  dueKm: GEAR_DUE_KM,
+  prepareKm: GEAR_PREPARE_KM,
+  changeKm: GEAR_CHANGE_KM,
+  dateKm: GEAR_DATE_KM
 }
 
 const present = (driver, state) => {
@@ -95,9 +104,9 @@ const present = (driver, state) => {
     mooc: driver.mooc || '',
     currentKm,
     currentKmDate: state?.currentKmDate || null,
-    may: engineReading(currentKm, state?.may),
-    cau: distanceReading(currentKm, state?.cau),
-    so: distanceReading(currentKm, state?.so)
+    may: intervalReading(currentKm, state?.may, ENGINE_RULE),
+    cau: intervalReading(currentKm, state?.cau, GEAR_RULE),
+    so: intervalReading(currentKm, state?.so, GEAR_RULE)
   }
 }
 
@@ -128,7 +137,10 @@ const getList = async () => {
       prepareKm: ENGINE_PREPARE_KM,
       changeKm: ENGINE_CHANGE_KM,
       dateKm: ENGINE_DATE_KM,
-      kmPerDay: ENGINE_KM_PER_DAY
+      kmPerDay: ENGINE_KM_PER_DAY,
+      gearDueKm: GEAR_DUE_KM,
+      gearPrepareKm: GEAR_PREPARE_KM,
+      gearChangeKm: GEAR_CHANGE_KM
     }
   }
 }

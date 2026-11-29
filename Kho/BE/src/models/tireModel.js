@@ -60,12 +60,32 @@ const findBySerialKey = async (serialKey) => {
   })
 }
 
-const findOnVehicle = async (kind, plate) => {
-  return await GET_DB().collection(TIRE_COLLECTION_NAME).find({
+const plateVariants = (plate) => {
+  const raw = String(plate || '').trim()
+  return [...new Set([raw, raw.toUpperCase()].filter(Boolean))]
+}
+
+const vehiclePlateFilter = (kind, plate) => {
+  const variants = plateVariants(plate)
+  return {
     _destroy: false,
     'place.kind': kind,
-    'place.plate': plate
-  }).toArray()
+    'place.plate': variants.length > 1 ? { $in: variants } : (variants[0] || plate)
+  }
+}
+
+const findOnVehicle = async (kind, plate, session = null) => {
+  const options = session ? { session } : {}
+  return await GET_DB().collection(TIRE_COLLECTION_NAME).find(vehiclePlateFilter(kind, plate), options).toArray()
+}
+
+const renamePlate = async (kind, fromPlate, toPlate, session = null) => {
+  const options = session ? { session } : {}
+  return await GET_DB().collection(TIRE_COLLECTION_NAME).updateMany(
+    vehiclePlateFilter(kind, fromPlate),
+    { $set: { 'place.plate': toPlate, updatedAt: new Date() } },
+    options
+  )
 }
 
 const findOccupant = async (place, exceptId = null) => {
@@ -144,6 +164,7 @@ export const tireModel = {
   findOneById,
   findBySerialKey,
   findOnVehicle,
+  renamePlate,
   findOccupant,
   findMany,
   updatePlace,
