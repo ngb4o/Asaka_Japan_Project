@@ -40,9 +40,15 @@ const NAV_GROUPS = [
   },
 ];
 
-function isActivePath(pathname: string, href: string) {
+function pathMatches(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function isActivePath(pathname: string, href: string) {
+  if (!pathMatches(pathname, href)) return false;
+  const others = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href));
+  return !others.some((other) => other !== href && other.length > href.length && pathMatches(pathname, other));
 }
 
 export function AppShell({
